@@ -3,110 +3,86 @@ const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 
 if (typeof intro.showModal === 'function' && !motionPreference.matches && !location.hash) {
   const canvas = intro.querySelector('.desk-frame');
-  const context = canvas.getContext('2d', { alpha: false });
-  if (context) startIntro(context);
+  createDeveloperRenderer(canvas, developerScene).then(render => {
+    if (render && !motionPreference.matches && !location.hash) startIntro(canvas, render);
+  }).catch(error => {
+    if (intro.open) intro.close();
+    console.error('The 3D introduction could not start.', error);
+  });
 }
 
-function startIntro(context) {
-  const framesPerSheet = 9;
-  const lastFrame = 94;
-  const timelineFrames = lastFrame + 6;
-  const sheets = new Map();
-  let displayed = -1;
-  let progress = 0;
-  let mouseTravel = 0;
-  let travel = 1;
-  let paintRequest = 0;
-  let previousTime = 0;
-  let ended = false;
-
+function startIntro(canvas, render) {
+  function smoothStep(start, end, value) {
+    const t = Math.max(0, Math.min(1, (value - start) / (end - start)));
+    return t * t * (3 - 2 * t);
+  }
+  const lastFrame = developerScene.frameCount - 1;
+  const timelineLength = lastFrame + 7;
+  let progress = 0, angle = 0, targetAngle = 0;
+  let request = 0, lastTime = 0;
+  let dragX = null;
+  let blinkStart = performance.now() + 1400, blinkTimer = 0;
+  intro.showModal();
   function finish() {
-    ended = true;
-    cancelAnimationFrame(paintRequest);
-    sheets.clear();
-    if (!intro.open) return;
+    cancelAnimationFrame(request);
+    clearTimeout(blinkTimer);
     intro.close();
     const heading = document.getElementById('hero-title');
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
   }
-
-  function schedulePaint() {
-    if (!ended && !paintRequest) paintRequest = requestAnimationFrame(paint);
+  function schedule() {
+    if (intro.open && !request) request = requestAnimationFrame(paint);
   }
-
-  function loadSheet(index) {
-    if (sheets.has(index)) return sheets.get(index);
-    const sheet = { image: new Image(), ready: false };
-    sheets.set(index, sheet);
-    sheet.image.src = 'intro-sheets/desk-' + index + '.jpg';
-    sheet.image.decode().then(() => {
-      if (ended || sheets.get(index) !== sheet) return;
-      sheet.ready = true;
-      if (!intro.open) {
-        if (motionPreference.matches || location.hash) return finish();
-        intro.showModal();
-        measure();
-      }
-      schedulePaint();
-    }).catch(() => { if (sheets.get(index) === sheet) finish(); });
-    return sheet;
-  }
-
   function paint(time) {
-    paintRequest = 0;
-    if (!intro.open) return;
-    if (mouseTravel) {
-      intro.scrollTop += mouseTravel * travel / Math.max(1, innerWidth);
-      mouseTravel = 0;
+    request = 0;
+    const travel = Math.max(1,intro.scrollHeight-intro.clientHeight);
+    const target = Math.min(1,Math.max(0,intro.scrollTop/travel));
+    const elapsed = Math.min(32,lastTime ? time-lastTime : 16);
+    lastTime = time;
+    const delta = target-progress;
+    const framesPerSecond = progress * timelineLength < 36 ? 25 : 30;
+    const maxStep = elapsed * framesPerSecond / (1000 * timelineLength);
+    progress += Math.sign(delta)*Math.min(Math.abs(delta), maxStep);
+    const orbitDelta = targetAngle-angle;
+    angle += Math.abs(orbitDelta)<.001 ? orbitDelta : orbitDelta*(1-Math.exp(-elapsed/55));
+    const blinkTime = time - blinkStart;
+    const blink = blinkTime < 0 ? 0 : Math.max(0, Math.min(1, blinkTime / 85, (230 - blinkTime) / 120));
+    if (blinkTime >= 230) blinkStart = time + 2700 + Math.random()*1200;
+    // Sweep across the character and desk, then align with the laptop screen.
+    const cameraSweep = (-.32 + .64 * smoothStep(.05, .57, progress))
+      * (1 - smoothStep(.66, .88, progress));
+    const manualOrbit = angle * (1 - smoothStep(.72, .94, progress));
+    render(Math.min(lastFrame,progress*timelineLength), cameraSweep + manualOrbit, blink);
+    intro.style.opacity = Math.min(1,(1-progress)/.07);
+    if (progress >= 1-1/travel && target >= 1-1/travel) return finish();
+    clearTimeout(blinkTimer);
+    if (progress !== target || angle !== targetAngle || time >= blinkStart) schedule();
+    else {
+      lastTime = 0;
+      blinkTimer = setTimeout(schedule, Math.ceil(blinkStart - time));
     }
-    const target = Math.min(1, Math.max(0, intro.scrollTop / travel));
-    const elapsed = Math.min(32, previousTime ? time - previousTime : 16);
-    previousTime = time;
-    const distance = target - progress;
-    // Limit fast gestures to a brisk walk until the character reaches the desk.
-    const maxFramesPerSecond = displayed < 36 ? 25 : 35;
-    const maxStep = elapsed * maxFramesPerSecond / (1000 * timelineFrames);
-    const step = Math.min(Math.abs(distance) * (1 - Math.exp(-elapsed / 55)), maxStep);
-    const next = Math.abs(distance) < .001 ? target : progress + Math.sign(distance) * step;
-    const frame = Math.min(lastFrame, Math.round(next * timelineFrames));
-    const index = Math.floor(frame / framesPerSheet);
-    const sheet = loadSheet(index);
-    if (!sheet.ready) return; // The decoder schedules the next paint.
-    if (frame !== displayed) {
-      const tile = frame % framesPerSheet;
-      const { width, height } = context.canvas;
-      context.drawImage(sheet.image, tile % 3 * width, Math.floor(tile / 3) * height,
-        width, height, 0, 0, width, height);
-      displayed = frame;
-    }
-    progress = next;
-    intro.style.opacity = Math.min(1, (1 - progress) / .085);
-    if (progress >= 1 - 1 / travel && target >= 1 - 1 / travel) return finish();
-    for (const key of sheets.keys()) {
-      if (Math.abs(key - index) > 1) sheets.delete(key);
-    }
-    if (index < Math.floor(lastFrame / framesPerSheet)) loadSheet(index + 1);
-    if (progress !== target) schedulePaint();
-    else previousTime = 0;
   }
-
-  function measure() {
-    if (!intro.open) return;
-    travel = Math.max(1, intro.scrollHeight - intro.clientHeight);
-    schedulePaint();
-  }
-
-  intro.addEventListener('scroll', schedulePaint, { passive: true });
-  window.addEventListener('resize', measure);
-  intro.querySelector('.desk-stage').addEventListener('pointermove', event => {
-    if (event.pointerType === 'mouse' && event.movementX > 0 && !event.target.closest('button')) {
-      mouseTravel += event.movementX;
-      schedulePaint();
-    }
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    dragX=e.clientX; canvas.setPointerCapture(e.pointerId);
   });
-  intro.querySelector('.desk-skip').addEventListener('click', finish);
-  intro.addEventListener('cancel', event => { event.preventDefault(); finish(); });
-  motionPreference.addEventListener('change', event => { if (event.matches) finish(); });
-  loadSheet(0);
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (dragX !== null) {
+      targetAngle = Math.max(-.65,Math.min(.65,targetAngle+(e.clientX-dragX)*.006));
+      dragX=e.clientX;
+    } else if (e.movementX > 0) {
+      intro.scrollTop += e.movementX*(intro.scrollHeight-intro.clientHeight)/Math.max(1,innerWidth);
+    }
+    schedule();
+  });
+  canvas.addEventListener('lostpointercapture', () => {dragX=null;});
+  canvas.addEventListener('webglcontextlost', finish, {once:true});
+  intro.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule);
+  intro.querySelector('.desk-skip').addEventListener('click',finish);
+  intro.addEventListener('cancel', e => {e.preventDefault();finish();});
+  motionPreference.addEventListener('change', e => {if(e.matches && intro.open)finish();});
+  schedule();
 }
