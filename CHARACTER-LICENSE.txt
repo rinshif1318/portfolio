@@ -1,4 +1,6 @@
-Character model: Male Adult 01, Microsoft Rocketbox Avatar Library
+Microsoft Rocketbox Avatar Library
+Business_Male_02, Business_Male_04, Business_Male_05, Business_Male_06
+Business_Female_01, Business_Female_02, Business_Female_03
 Source: https://github.com/microsoft/Microsoft-Rocketbox
 
 MIT License

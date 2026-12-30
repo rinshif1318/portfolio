@@ -4,94 +4,122 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Rinshif Muhammed. N — Data Science student .">
-  <title>Rinshif Muhammed.N | Portfolio</title>
+  <meta name="description" content="Rinshif Muhammed .N — Data Science Student at Mentrex. Explore my skills and projects in Python, SQL and FastAPI.">
+  <title>Rinshif Muhammed .N | Data Science Student</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 
 <body>
-  <dialog class="desk-intro" aria-label="Interactive laptop introduction" aria-describedby="desk-help">
+  <dialog class="desk-intro" aria-label="Interactive laptop introduction">
     <div class="desk-track">
       <div class="desk-stage">
         <canvas class="desk-frame" width="640" height="424" role="img"
-          aria-label="A man carries a closed laptop to the table, sets it down, and opens it to reveal the portfolio."></canvas>
-        <p id="desk-help">Scroll or swipe up to enter. Drag with your mouse to rotate the 3D view.</p>
-        <button type="button" class="desk-skip" autofocus>Skip intro</button>
+          aria-label="A developer walks to a table, sets down a laptop and opens it while colleagues work nearby."></canvas>
       </div>
     </div>
   </dialog>
-  <script src="developer-scene.js" defer></script>
-  <script src="developer-renderer.js" defer></script>
   <script src="desk-intro.js" defer></script>
-  <div class="mouse-glow" aria-hidden="true" hidden></div>
   <header class="header">
     <nav class="container nav" aria-label="Main navigation">
-      <a class="brand" href="#home"><span class="brand-icon">RN.</span> Rinshif</a>
-      <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="menu">☰</button>
-      <div class="nav-links" id="menu"><a href="#home">Profile</a><a href="#about">About</a><a
-          href="#projects">Projects</a></div>
-      <button class="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">☀</button>
+      <a class="brand" href="#home"><span class="brand-icon">R</span> Rinshif</a>
+      <div class="nav-links" id="menu">
+        <a href="#home" aria-current="location">Profile</a>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+      </div>
+      <div class="controls">
+        <button class="intro-toggle" type="button" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.7a.8.8 0 0 1 1.2-.7l12 7.3a.8.8 0 0 1 0 1.4L7.2 20a.8.8 0 0 1-1.2-.7Z"/></svg>
+          <span>Play intro</span>
+        </button>
+        <button class="theme-toggle" type="button" aria-label="Switch color theme">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+        </button>
+        <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
     </nav>
   </header>
-  <main id="home">
-    <section class="hero workspace-hero" aria-labelledby="hero-title">
-      <img class="workspace-photo" src="laptop-workspace.jpg" alt="" width="1672" height="941" fetchpriority="high">
-      <div class="hero-copy container">
-        <p class="eyebrow">Data science student</p>
-        <h1 id="hero-title">Rinshif<br><span>Muhammed .N</span></h1>
-        <div class="actions"><a class="button primary" href="#about">About me</a><a class="button secondary"
-            href="#projects">Explore my projects</a></div>
+  <main id="home" class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title" tabindex="-1">Rinshif Muhammed .N</h1>
+        <p class="role">Data Science Student</p>
+        <div class="actions">
+          <a class="button primary" href="#projects">Explore my projects
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          </a>
+          <a class="button secondary" href="#about">About me</a>
+        </div>
       </div>
+      <canvas class="data-art" width="1080" height="540" aria-hidden="true"></canvas>
     </section>
 
-    <section id="about" class="section container">
-      <h2>About me</h2>
-      <p class="lead">I study data science at Mentrex. I work with Python, SQL, and FastAPI to explore data and build
-        web apps.</p>
-    </section>
-    <section id="skills" class="section container">
-      <p class="eyebrow">TECHNICAL SKILLS</p>
+    <div class="overview">
+      <section id="about">
+        <p class="eyebrow">Profile</p>
+        <h2>About Me</h2>
+        <p class="lead">I study data science at Mentrex. I work with Python, SQL, and FastAPI to explore data and build
+          web apps.</p>
+      </section>
+      <section id="education">
+        <p class="eyebrow">Education</p>
+        <h2>Learning journey</h2>
+        <article class="education">
+          <span class="edu-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5Zm4 2v5.8q6 4.6 12 0V11m4-2v7"/></svg>
+          </span>
+          <div><h3>Data Science</h3><p>Mentrex</p></div>
+          <span class="status">Currently studying</span>
+        </article>
+      </section>
+    </div>
+    <section id="skills" class="section">
+      <p class="eyebrow">Technical skills</p>
       <h2>My toolkit</h2>
       <div class="skills">
-        <article class="skill"><span class="skill-icon python">Py</span>
+        <article class="skill">
+          <svg class="skill-icon python" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 2C9 2 9 4.5 9 7v3h7v1H6c-6 0-6 12 0 12h2v-3c0-3 2-5 5-5h7c2 0 3-1 3-3V7c0-3-1-5-7-5Zm-4 4a1.3 1.3 0 1 1 2.6 0A1.3 1.3 0 0 1 12 6Z"/>
+            <path transform="rotate(180 16 16)" opacity=".65" d="M16 2C9 2 9 4.5 9 7v3h7v1H6c-6 0-6 12 0 12h2v-3c0-3 2-5 5-5h7c2 0 3-1 3-3V7c0-3-1-5-7-5Zm-4 4a1.3 1.3 0 1 1 2.6 0A1.3 1.3 0 0 1 12 6Z"/>
+          </svg>
           <h3>Python</h3>
           <p>Programming and problem solving.</p>
         </article>
-        <article class="skill"><span class="skill-icon sql">SQL</span>
+        <article class="skill">
+          <svg class="skill-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v13a8 3.5 0 0 0 16 0v-13M4 12a8 3.5 0 0 0 16 0"/></svg>
           <h3>SQL</h3>
           <p>Working with relational databases.</p>
         </article>
-        <article class="skill"><span class="skill-icon fast">API</span>
+        <article class="skill">
+          <svg class="skill-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="m14 4-8 9h5l-1 7 8-10h-5z"/></svg>
           <h3>FastAPI</h3>
           <p>Building web APIs with Python.</p>
         </article>
-        <article class="skill"><span class="skill-icon web">&lt;/&gt;</span>
+        <article class="skill">
+          <svg class="skill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
           <h3>Web technologies</h3>
           <p>HTML, CSS and JavaScript used in my Weather App.</p>
         </article>
       </div>
     </section>
-    <section id="education" class="section container">
-      <p class="eyebrow">EDUCATION</p>
-      <h2>Learning journey</h2>
-      <article class="education">
-        <div class="edu-icon">M</div>
-        <div>
-          <h3>Data Science</h3>
-          <p>Mentrex</p>
-        </div><span class="status"><span class="dot"></span> Currently studying</span>
-      </article>
-    </section>
-    <section id="projects" class="section container">
-      <p class="eyebrow">PROJECTS</p>
+    <section id="projects" class="section">
+      <p class="eyebrow">Projects</p>
       <h2>Featured work</h2>
       <article class="project">
         <div class="project-visual">
           <div class="weather-preview">
             <div class="weather-top"><strong>Weather App</strong><span>UI concept</span></div>
             <div class="weather-city">Sample weather</div>
-            <div class="weather-main"><span class="sun" aria-hidden="true">☀</span>
+            <div class="weather-main">
+              <svg viewBox="0 0 80 64" aria-hidden="true">
+                <g stroke="#e5a131" stroke-width="3"><circle cx="50" cy="24" r="13" fill="#ffcc60"/><path d="M50 2v4m0 36v4M28 24h4m36 0h4M34 8l3 3m26 26 3 3m0-32-3 3"/></g>
+                <path d="M17 58a12 12 0 1 1 0-24 18 18 0 0 1 35 1 11.5 11.5 0 1 1 1 23Z" fill="#eaf4ff" stroke="#558de3" stroke-width="2.5"/>
+              </svg>
               <div><strong>28°</strong>
                 <p>Partly cloudy</p>
               </div>
@@ -101,7 +129,7 @@
           <span class="illustration">Illustrative preview — not live weather</span>
         </div>
         <div class="project-copy">
-          <p class="eyebrow">FASTAPI PROJECT</p>
+          <p class="eyebrow">FastAPI project</p>
           <h3>Weather Application</h3>
           <p>A weather application that uses FastAPI and a weather API to retrieve and display weather information
             through a web interface.</p>
@@ -121,7 +149,7 @@
     </section>
   </main>
   <footer>
-    <div class="container footer-content"><span>© <span id="year">2026</span> Rinshif Muhammed N.</span><a
+    <div class="container footer-content"><span>© <span id="year">2026</span> Rinshif Muhammed .N</span><a
         href="#home">Back to top ↑</a></div>
   </footer>
 </body>
